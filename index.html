@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sentient quiz challenge day4</title>
+  <style>
+    :root{
+      --bg:#fff0f6; /* pale pink */
+      --card:#fff; 
+      --accent:#ff6fb5; /* bright pink */
+      --accent-2:#ffd6e8; /* soft pink */
+      --muted:#6b6b6b;
+      --correct:#d1ffd6;
+      --wrong:#ffd6d6;
+      --shadow: 0 8px 30px rgba(255,111,181,0.12);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--bg),#fffaf2);
+      color:#222; padding:24px;
+    }
+    .wrap{width:100%; max-width:920px;}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ffb3d1);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;box-shadow:var(--shadow)}
+    h1{margin:0;font-size:22px}
+    p.lead{margin:0;color:var(--muted)}
+
+    .card{background:var(--card);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+    .meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .theme-pill{background:var(--accent-2);padding:6px 10px;border-radius:999px;color:#70224a;font-weight:600}
+
+    .question{padding:14px;border-radius:12px;border:1px solid #f5d6e6;margin-bottom:10px}
+    .qtitle{font-weight:700;margin-bottom:8px}
+    .opts{display:grid;grid-template-columns:1fr;gap:8px}
+    .opt{padding:10px;border-radius:10px;border:1px solid transparent;cursor:pointer;display:flex;align-items:center;gap:10px}
+    .opt input{display:none}
+    .opt .label{flex:1}
+    .opt:hover{background:#fffaf7}
+    .opt.selected{outline:2px solid rgba(255,111,181,0.14);background:linear-gradient(90deg,#fff,#fff8fb)}
+
+    .controls{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:12px}
+    button{border:0;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+    .btn-primary{background:var(--accent);color:white}
+    .btn-ghost{background:transparent;color:var(--accent)}
+
+    .result{margin-top:14px;padding:12px;border-radius:10px;background:linear-gradient(90deg,#f7fff7,#f2fff9);border:1px solid #e6fbe7}
+    .hint{font-size:13px;color:var(--muted)}
+
+    footer{margin-top:14px;text-align:center;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media (max-width:560px){.meta{flex-direction:column;align-items:flex-start;gap:8px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">S</div>
+      <div>
+        <h1>Sentient quiz challenge — Day 4</h1>
+        <p class="lead">Pink theme • colourful • 10 MCQs about Sentient (GRID & token economy)</p>
+      </div>
+    </header>
+
+    <main class="card">
+      <div class="meta">
+        <div class="theme-pill">Pink • Colourful</div>
+        <div class="hint">Select one answer per question — submit when ready</div>
+      </div>
+
+      <div id="quiz"></div>
+
+      <div class="controls">
+        <button id="prev" class="btn-ghost">Previous</button>
+        <button id="next" class="btn-ghost">Next</button>
+        <button id="submit" class="btn-primary">Submit</button>
+      </div>
+
+      <div id="out" aria-live="polite"></div>
+    </main>
+
+    <footer>Created for: <strong>Sentient quiz challenge day4</strong> • Good luck!</footer>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        q: "What is the mission of Sentient?",
+        opts: [
+          "To create a centralized AI monopoly",
+          "To build the GRID — an open, community-built AGI network",
+          "To sell AI tools commercially only",
+          "To restrict access to AI models to select users"
+        ],
+        a: 1
+      },
+      {
+        q: "What are “Artifacts” in the context of the GRID?",
+        opts: [
+          "Ancient relics used for calibration",
+          "Modular, composable units of intelligence (e.g. models, agents, tools)",
+          "Physical devices required for running AI",
+          "User interface skins for chat"
+        ],
+        a: 1
+      },
+      {
+        q: "Which token powers the economic engine of the GRID?",
+        opts: ["ETH","BTC","$SENT","USDC"],
+        a: 2
+      },
+      {
+        q: "How do builders earn rewards in the Sentient ecosystem?",
+        opts: [
+          "By selling physical hardware",
+          "By plugging their Artifacts into the GRID and serving user requests",
+          "By paying subscriptions",
+          "By holding tokens without contributing"
+        ],
+        a: 1
+      },
+      {
+        q: "What mechanism is used to help “drive quality” in contributions?",
+        opts: [
+          "Random selection",
+          "Community members stake tokens on valuable GRID participants",
+          "Token burning on each request",
+          "Fixed distribution regardless of usage"
+        ],
+        a: 1
+      },
+      {
+        q: "Which of the following is not one of the components currently integrated or built by Sentient?",
+        opts: ["Dobby (model)","Model Fingerprinting library","Open Deep Search library","A physical robot hardware"],
+        a: 3
+      },
+      {
+        q: "Which of these is not a role users can interact in within the Sentient platform (per Terms)?",
+        opts: ["Contributors to AI models","Developers building applications","End-users accessing services","Token issuer (issuing new $SENT)"],
+        a: 3
+      },
+      {
+        q: "What does Sentient assert about handling of users’ private keys and digital assets?",
+        opts: [
+          "Sentient stores all users’ private keys centrally",
+          "Sentient can initiate transactions on your behalf",
+          "Sentient has no access to your private key or control over your assets",
+          "Sentient is your custodian for assets"
+        ],
+        a: 2
+      },
+      {
+        q: "Which statement accurately describes the nature of Outputs generated by the Sentient AI Tools?",
+        opts: [
+          "They are guaranteed unique and only for you",
+          "They come with full warranties about accuracy and truth",
+          "They are provided “as is” with no warranty and may not be unique across users",
+          "They cannot be reused by others"
+        ],
+        a: 2
+      },
+      {
+        q: "What ensures that rewards flow to Artifacts that are actually used and valued by the community?",
+        opts: [
+          "A flat equal reward to all Artifacts",
+          "Reward allocation depends on staking + usage metrics + expert votes",
+          "Only the project’s founder gets rewards",
+          "Rewards based solely on how early you join"
+        ],
+        a: 1
+      }
+    ];
+
+    // state
+    let idx = 0;
+    const answers = Array(QUESTIONS.length).fill(null);
+
+    const quizEl = document.getElementById('quiz');
+    const outEl = document.getElementById('out');
+    const prevBtn = document.getElementById('prev');
+    const nextBtn = document.getElementById('next');
+    const submitBtn = document.getElementById('submit');
+
+    function renderQuestion(i){
+      const item = QUESTIONS[i];
+      quizEl.innerHTML = '';
+      const qdiv = document.createElement('div');
+      qdiv.className = 'question';
+
+      const title = document.createElement('div'); title.className='qtitle';
+      title.textContent = `Q${i+1}. ${item.q}`;
+      qdiv.appendChild(title);
+
+      const opts = document.createElement('div'); opts.className='opts';
+
+      item.opts.forEach((o,j)=>{
+        const opt = document.createElement('label'); opt.className='opt'; opt.tabIndex=0;
+        if(answers[i]===j) opt.classList.add('selected');
+        opt.innerHTML = `<input type="radio" name="q${i}" value="${j}" ${answers[i]===j? 'checked':''}><span class="label">${String.fromCharCode(65+j)}. ${o}</span>`;
+        opt.addEventListener('click',()=>{
+          answers[i]=j; // store
+          document.querySelectorAll('.opt').forEach(el=>el.classList.remove('selected'));
+          opt.classList.add('selected');
+        });
+        opts.appendChild(opt);
+      });
+
+      qdiv.appendChild(opts);
+      quizEl.appendChild(qdiv);
+
+      // progress
+      const prog = document.createElement('div'); prog.style.marginTop='10px'; prog.innerHTML = `<small class="hint">Question ${i+1} of ${QUESTIONS.length}</small>`;
+      quizEl.appendChild(prog);
+
+      // scroll into view
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    prevBtn.addEventListener('click', ()=>{ if(idx>0){ idx--; renderQuestion(idx);} });
+    nextBtn.addEventListener('click', ()=>{ if(idx<QUESTIONS.length-1){ idx++; renderQuestion(idx);} });
+
+    submitBtn.addEventListener('click', ()=>{
+      // ensure at least one answer selected
+      const unanswered = answers.reduce((acc,v,i)=> v===null? acc.concat(i+1):acc,[]);
+      if(unanswered.length){
+        if(!confirm(`You have not answered question(s): ${unanswered.join(', ')}. Submit anyway?`)) return;
+      }
+
+      let score = 0;
+      const results = [];
+      QUESTIONS.forEach((q,i)=>{
+        const correct = q.a;
+        const chosen = answers[i];
+        const ok = chosen===correct;
+        if(ok) score++;
+        results.push({i,ok,chosen,correct});
+      });
+
+      // show summary
+      outEl.innerHTML = '';
+      const resBox = document.createElement('div'); resBox.className='result';
+      resBox.innerHTML = `<strong>Your score: ${score} / ${QUESTIONS.length}</strong><div style="margin-top:8px" class="hint">Scroll down for per-question feedback.</div>`;
+      outEl.appendChild(resBox);
+
+      // per-question feedback
+      results.forEach(r=>{
+        const box = document.createElement('div'); box.style.marginTop='8px'; box.style.padding='10px'; box.style.borderRadius='10px';
+        box.style.border='1px solid #fde8f2';
+        box.style.background = r.ok? 'linear-gradient(90deg,#f7fff7,#f2fff9)':'linear-gradient(90deg,#fff7f7,#fff2f2)';
+        box.innerHTML = `<strong>Q${r.i+1}:</strong> ${QUESTIONS[r.i].q}<br><small class="hint">Your answer: ${r.chosen==null? 'No answer' : String.fromCharCode(65 + r.chosen) + '. ' + QUESTIONS[r.i].opts[r.chosen]}</small><br><small class="hint">Correct answer: ${String.fromCharCode(65 + r.correct)}. ${QUESTIONS[r.i].opts[r.correct]}</small>`;
+        outEl.appendChild(box);
+      });
+
+      // show confetti-ish decorative effect (simple)
+      setTimeout(()=>{
+        outEl.scrollIntoView({behavior:'smooth'});
+      },200);
+
+    });
+
+    // initial render
+    renderQuestion(idx);
+  </script>
+</body>
+</html>
